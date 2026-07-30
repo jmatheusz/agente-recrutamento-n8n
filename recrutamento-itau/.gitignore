@@ -1,0 +1,13 @@
+# Segredos e variáveis de ambiente
+.env
+.env.local
+
+# Credenciais exportadas (se um dia usar n8n export:credentials)
+credentials/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Node (caso adicione scripts auxiliares no futuro)
+node_modules/

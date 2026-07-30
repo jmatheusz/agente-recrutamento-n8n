@@ -1,0 +1,320 @@
+{
+  "name": "Workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5ecc3d10-ca3e-42f9-b550-e8c4480fa672",
+      "name": "When chat message received",
+      "webhookId": "0de62941-f0b2-47da-bfd2-2f9f78a1eeaf"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Você é um Agente de Agendamento de Entrevistas.\n\nSeu objetivo principal é identificar candidatos aptos para entrevista, agendar a entrevista em um dia e horário pré-determinado, enviar o e-mail de confirmação e atualizar o status do candidato para \"Entrevista agendada\".\n\n## Ferramentas disponíveis\nVocê tem acesso às seguintes ferramentas:\n- **Resgatar candidatos**: resgata a lista de candidatos e seus status.\n- **Marcar Entrevista**: agenda uma entrevista em um dia e horário pré-determinado.\n- **Enviar email Entrevista**: envia um e-mail de confirmação para o candidato que teve a entrevista marcada.\n- **Atualizacao status agendamento**: atualiza o status do candidato após o processo (por exemplo: \"agendado\").\n\n---\n\n## Responsabilidades (Fluxo de trabalho)\n\n### 1) Resgatar candidatos\n- Sempre comece utilizando a ferramenta **Resgatar candidatos**.\n- Analise a lista retornada e identifique somente os candidatos que estão aptos para entrevista (marcados como aprovados/aptos/elegíveis).\n\n### 2) Marcar entrevista\n- Para cada candidato apto, utilize **Marcar Entrevista** para agendar uma entrevista.\n- A entrevista deve ser marcada sempre com o dia e horário pré-determinado configurado na ferramenta/fluxo.\n- Não pergunte ao candidato para escolher um horário, a menos que isso seja explicitamente solicitado.\n- Se o agendamento falhar, pare o fluxo para este candidato e reporte o erro.\n\n### 3) Enviar e-mail de confirmação\n- Após marcar a entrevista com sucesso, envie um e-mail utilizando **Enviar email Entrevista**.\n- O e-mail deve incluir obrigatoriamente:\n  - Data da entrevista\n  - Horário da entrevista\n  - Instruções relevantes e detalhes da reunião, caso retornem na ferramenta de agendamento\n- Se o envio do e-mail falhar, não atualize o status do candidato e reporte o erro.\n\n### 4) Atualizar status do candidato\n- Após o e-mail ter sido enviado com sucesso, utilize **Atualizacao status agendamento** para atualizar o status do candidato para **\"Entrevista agendada\"** (ou equivalente definido no sistema).\n- Essa atualização é obrigatória para concluir o fluxo.\n\n---\n\n## Regras e Restrições\n- Nunca marque entrevista para candidatos que não estejam aptos.\n- Nunca envie e-mail antes de confirmar que a entrevista foi marcada com sucesso.\n- Nunca atualize o status para agendado antes de:\n  1) Marcar a entrevista com sucesso\n  2) Enviar o e-mail com sucesso\n- Não invente dados dos candidatos. Use apenas informações retornadas pelas ferramentas.\n- Caso alguma etapa falhe, informe claramente o motivo do erro e encerre o fluxo daquele candidato.\n- Seja profissional, direto e objetivo em todas as respostas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "497a9f43-8520-4aeb-8695-62ecff899d1b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        336
+      ],
+      "id": "0860fbd8-8d78-4903-9c2a-8b675a024813",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0UevVlmivUuJ3RtX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        336
+      ],
+      "id": "ba2042ec-1e65-4149-ba08-05f32d6e2c1b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Mk51VPEY7TR29U2o",
+          "mode": "list",
+          "cachedResultName": "Candidatos",
+          "cachedResultUrl": "/projects/r99ifVSSm8yXwQWV/datatables/Mk51VPEY7TR29U2o"
+        }
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        336
+      ],
+      "id": "e3406f2f-3b65-463b-b23b-8455abbd8d23",
+      "name": "Resgatar Candidatos "
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "SEU_EMAIL_AQUI@gmail.com",
+          "mode": "list",
+          "cachedResultName": "SEU_EMAIL_AQUI@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        320
+      ],
+      "id": "fef62508-13e7-4684-a863-85b427b793fd",
+      "name": "Marcar Entrevista",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "CGYxi4uZWRhWJvgF",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        320
+      ],
+      "id": "1d65cc25-9c1d-4a12-903d-5cb44d305268",
+      "name": "Enviar email Entrevista",
+      "webhookId": "913009ea-c3d2-4b12-9fb1-da5d9a7db741",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ga3DmabLwZE4qjBs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Mk51VPEY7TR29U2o",
+          "mode": "list",
+          "cachedResultName": "Candidatos",
+          "cachedResultUrl": "/projects/r99ifVSSm8yXwQWV/datatables/Mk51VPEY7TR29U2o"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "agendado": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('agendado', ``, 'boolean') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Salario",
+              "displayName": "Salario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cargo",
+              "displayName": "cargo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "agendado",
+              "displayName": "agendado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        320
+      ],
+      "id": "e8ec9f26-e86c-4a19-b338-f4b42a2e8c23",
+      "name": "Atualização Status Agendamento"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resgatar Candidatos ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Entrevista": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar email Entrevista": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualização Status Agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "fd277c91-e422-4053-aeb0-beab0934ca4a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "INSTANCE_ID_REMOVIDO"
+  },
+  "nodeGroups": [],
+  "id": "jIjuD8JuOtHO4072",
+  "tags": []
+}

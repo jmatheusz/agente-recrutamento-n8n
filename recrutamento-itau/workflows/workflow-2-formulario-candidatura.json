@@ -1,0 +1,400 @@
+{
+  "name": "Workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Vagas Banco Itaú",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome"
+            },
+            {
+              "fieldLabel": "E-mail"
+            },
+            {
+              "fieldLabel": "Cargo Pretendido",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Programador"
+                  },
+                  {
+                    "option": "Back End"
+                  },
+                  {
+                    "option": "Front End"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Pretensão Salarial",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e9f38801-a034-4c77-91d0-647038a15e84",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "24aa1e42-e398-434f-b05d-8d6a8d552874"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2587ee16-e647-4668-b3e1-397565072c3c",
+              "name": "Nome",
+              "value": "={{ $json.Nome }}",
+              "type": "string"
+            },
+            {
+              "id": "1b622feb-b187-4857-a23f-909a237894a0",
+              "name": "E-mail",
+              "value": "={{ $json['E-mail'] }}",
+              "type": "string"
+            },
+            {
+              "id": "adb974d1-075b-407e-a75d-e144e10191c0",
+              "name": "Cargo Pretendido",
+              "value": "={{ $json['Cargo Pretendido'] }}",
+              "type": "string"
+            },
+            {
+              "id": "4a3dc548-e9ef-4b1a-bd78-2c31e63ff413",
+              "name": "Pretensão Salarial",
+              "value": "={{ $json['Pretensão Salarial'] }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7e09d00-f9d8-4471-a8c9-50cdb79c096f",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a837f2b3-212f-45f9-87bf-9075b2e1fba1",
+                    "leftValue": "={{ $json['Cargo Pretendido'] }}",
+                    "rightValue": "Programador",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dev"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c7693c69-29ae-4cd8-990d-e3499c612d97",
+                    "leftValue": "={{ $json['Cargo Pretendido'] }}",
+                    "rightValue": "Back End",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Back"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "21d077bf-2ee3-4056-b082-114b1ab1f645",
+                    "leftValue": "={{ $json['Cargo Pretendido'] }}",
+                    "rightValue": "Front End",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Front"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "65a78d1c-b4c0-48d8-9af2-7008bd9a0403",
+      "name": "Identificador De Cargo",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "=Recebemos sua candidatura - {{ $json['Cargo Pretendido'] }}",
+        "emailType": "text",
+        "message": "=Olá {{ $json.Nome }},\nRecebemos sua candidatura para a vaga de {{ $json['Cargo Pretendido'] }} no Banco Itaú.\nEm breve nossa equipe entrará em contato.\nAtenciosamente,\nEquipe de Recrutamento",
+        "options": {}
+      },
+      "id": "5363c342-4f7f-49ef-879a-3116ac0504f0",
+      "name": "Chamar para Entrevista ",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -144
+      ],
+      "webhookId": "06d7ac1e-fffb-4ccc-9f00-7ccb3a5e7f83",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ga3DmabLwZE4qjBs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "=Recebemos sua candidatura - {{ $json['Cargo Pretendido'] }}",
+        "emailType": "text",
+        "message": "=Olá {{ $json.Nome }},\nRecebemos sua candidatura para a vaga de {{ $json['Cargo Pretendido'] }} no Banco Itaú.\nDecidimos por enquanto não Continuar com sua candidatura,mas suas informaçoes ficarão salva no nosso banco de talentos \nAtenciosamente,\nEquipe de Recrutamento",
+        "options": {}
+      },
+      "id": "87987644-25ab-456b-aa8c-ad6b5f69deae",
+      "name": "Desconsiderar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        144
+      ],
+      "webhookId": "06d7ac1e-fffb-4ccc-9f00-7ccb3a5e7f83",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ga3DmabLwZE4qjBs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Mk51VPEY7TR29U2o",
+          "mode": "list",
+          "cachedResultName": "Candidatos",
+          "cachedResultUrl": "/projects/r99ifVSSm8yXwQWV/datatables/Mk51VPEY7TR29U2o"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "agendado": false,
+            "Nome": "={{ $('Edit Fields').item.json.Nome }}",
+            "Email": "={{ $('Edit Fields').item.json[\"E-mail\"] }}",
+            "cargo": "={{ $('Edit Fields').item.json[\"Cargo Pretendido\"] }}",
+            "Salario": "={{ $('Edit Fields').item.json[\"Pretensão Salarial\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Salario",
+              "displayName": "Salario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cargo",
+              "displayName": "cargo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "agendado",
+              "displayName": "agendado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        -16
+      ],
+      "id": "75a56c46-5f2d-4b73-8483-7dffa3eb73dd",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identificador De Cargo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificador De Cargo": {
+      "main": [
+        [
+          {
+            "node": "Chamar para Entrevista ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desconsiderar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desconsiderar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar para Entrevista ": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desconsiderar": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8813c662-6e65-4a1a-bead-85ab418828ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "INSTANCE_ID_REMOVIDO"
+  },
+  "nodeGroups": [],
+  "id": "obpcoYVQJHTDpFFy",
+  "tags": []
+}
